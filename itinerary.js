@@ -7,6 +7,8 @@ window.TRIP = {
   photo: "images/family.jpg",   // 상단 사진 (지우면 사진 없이 표시)
   startDate: "2026-10-08",
   endDate: "2026-10-12",
+  // 구글 포토 공유 앨범 (하단 메뉴 📸 앨범 · 정보 탭 버튼 · 지우면 표시 안 함)
+  album: { label: "도쿄 여행 사진 앨범", url: "https://photos.app.goo.gl/bZcU7wQ8ycHzC2uP9" },
 
   // 날씨: 예보(약 16일 이내)가 있으면 실시간 예보, 없으면 평년 기후값을 보여줍니다.
   weather: {
