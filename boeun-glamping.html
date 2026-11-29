@@ -171,6 +171,17 @@
   <script>
     // 다녀온 여행이면 끝나는 날에도 '여행 완료'로 표시 (공용 app.js 는 그대로)
     if (window.TRIP && window.TRIP.done) document.getElementById("dday").textContent = "여행 완료 🎉";
+
+    // 구글 포토 공유 앨범: 하단 메뉴 📸 앨범 + 정보 탭 맨 위 버튼
+    (function () {
+      const A = window.TRIP && window.TRIP.album;
+      if (!A || !A.url) return;
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const home = document.querySelector('.bottom-bar a[href="home.html"]');
+      home.insertAdjacentHTML("beforebegin", `<a class="bar-link" href="${esc(A.url)}" target="_blank" rel="noopener"><span>📸</span>앨범</a>`);
+      document.getElementById("info-view").insertAdjacentHTML("afterbegin",
+        `<a class="btn-link" href="${esc(A.url)}" target="_blank" rel="noopener">📸 ${esc(A.label || "사진 앨범")} 열기 ↗</a>`);
+    })();
   </script>
 </body>
 </html>
