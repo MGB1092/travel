@@ -84,6 +84,25 @@
     .title { margin: 6px 0 2px; font-family: var(--serif); font-size: 17px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
     .sub { margin: 0; font-size: 13px; color: var(--muted); }
     .go { flex: 0 0 auto; color: var(--muted); font-size: 20px; }
+    /* 썸네일 사진 바꾸기 */
+    .trips li { position: relative; }
+    .edit {
+      position: absolute; top: 6px; left: 6px; z-index: 1;
+      display: flex; gap: 4px;
+    }
+    .edit button {
+      width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line);
+      background: var(--card); color: var(--text); font-size: 14px; line-height: 1; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    }
+    .edit button[data-act="reset"] { font-size: 17px; }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 999px;
+      background: var(--text); color: var(--bg); font-size: 14px; text-align: center;
+      opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20;
+    }
+    .toast.show { opacity: .95; }
   </style>
 </head>
 <body>
@@ -92,16 +111,18 @@
     <p>카드를 누르면 여행별 일정을 볼 수 있어요</p>
   </header>
   <main id="list"></main>
+  <input id="thumb-file" type="file" accept="image/*" hidden>
+  <p class="toast" id="toast" role="status"></p>
 
   <script>
     // 여행 목록 — 새 여행 페이지를 만들면 여기에 한 줄 추가하세요.
-    // done: true 면 끝나는 날에도 다녀온 여행으로 · url: 여행 페이지 주소, photo: 카드 사진 · icon: 그림(잘리지 않게 표시) · 둘 다 없으면 emoji 표시
+    // id: 카드 사진을 바꿀 때 쓰는 이름 (한 번 정하면 바꾸지 않기) · done: true 면 끝나는 날에도 다녀온 여행으로 · url: 여행 페이지 주소, photo: 카드 사진 · icon: 그림(잘리지 않게 표시) · 둘 다 없으면 emoji 표시
     const TRIPS = [
-      { title: "가을이네 가족 도쿄 4박5일 여행", subtitle: "秋の東京 · 단풍 물든 도쿄로",
+      { id: "tokyo-2026", title: "가을이네 가족 도쿄 4박5일 여행", subtitle: "秋の東京 · 단풍 물든 도쿄로",
         startDate: "2026-10-08", endDate: "2026-10-12", url: "index.html", photo: "images/family.jpg", emoji: "🗼" },
-      { title: "가을이네 고성 · 진주 1박2일 여행", subtitle: "공룡엑스포 가는 고성, 남강 따라 진주",
+      { id: "goseong-jinju-2026", title: "가을이네 고성 · 진주 1박2일 여행", subtitle: "공룡엑스포 가는 고성, 남강 따라 진주",
         startDate: "2026-10-24", endDate: "2026-10-25", url: "goseong-jinju.html", icon: "images/dino-ankylosaurus.png", emoji: "🦕" },
-      { title: "가을이네 보은 글램핑 1박2일", subtitle: "속리산 자락에서 불멍하는 밤",
+      { id: "boeun-glamping-2026", title: "가을이네 보은 글램핑 1박2일", subtitle: "속리산 자락에서 불멍하는 밤",
         startDate: "2026-11-28", endDate: "2026-11-29", url: "boeun-glamping.html", emoji: "⛺", done: true }
     ];
 
@@ -119,12 +140,32 @@
       if (today <= parseDate(trip.endDate)) return { group: "upcoming", text: `여행 ${1 - diff}일차`, cls: "now" };
       return { group: "done", text: "여행 완료 🎉", cls: "done" };
     }
+    // 카드 사진 바꾸기: 고른 사진을 작게 줄여 Firebase(thumbs/<id>)에 저장 → 가족 모두에게 같은 사진
+    // 저장이 안 되면(오프라인 · 규칙 없음) 이 기기에만 저장
+    const DB = "https://gaeul-tokyo-default-rtdb.asia-southeast1.firebasedatabase.app/thumbs";
+    const LOCAL = "trip-thumbs";
+    let thumbs = (() => { try { return JSON.parse(localStorage.getItem(LOCAL)) || {}; } catch { return {}; } })();
+    const cacheThumbs = () => { try { localStorage.setItem(LOCAL, JSON.stringify(thumbs)); } catch {} };
+    const isPhoto = (v) => typeof v === "string" && v.startsWith("data:image/jpeg;base64,");
+
+    function thumbHtml(trip) {
+      if (isPhoto(thumbs[trip.id])) return `<img src="${thumbs[trip.id]}" alt="">`;
+      if (trip.photo) return `<img src="${esc(trip.photo)}" alt="" loading="lazy">`;
+      if (trip.icon) return `<img class="icon" src="${esc(trip.icon)}" alt="" loading="lazy">`;
+      return esc(trip.emoji || "✈️");
+    }
+
     function card(trip) {
       const s = status(trip);
       const nights = Math.round((parseDate(trip.endDate) - parseDate(trip.startDate)) / 86400000);
       return `
-        <li><a class="trip" href="${esc(trip.url)}">
-          <div class="thumb">${trip.photo ? `<img src="${esc(trip.photo)}" alt="" loading="lazy">` : trip.icon ? `<img class="icon" src="${esc(trip.icon)}" alt="" loading="lazy">` : esc(trip.emoji || "✈️")}</div>
+        <li>
+          ${trip.id ? `<div class="edit">
+            <button type="button" data-act="pick" data-id="${esc(trip.id)}" aria-label="사진 바꾸기">✏️</button>
+            ${isPhoto(thumbs[trip.id]) ? `<button type="button" data-act="reset" data-id="${esc(trip.id)}" aria-label="원래 사진으로">↺</button>` : ""}
+          </div>` : ""}
+          <a class="trip" href="${esc(trip.url)}">
+          <div class="thumb">${thumbHtml(trip)}</div>
           <div class="body">
             <span class="badge ${s.cls}">${s.text}</span>
             <p class="title">${esc(trip.title)}</p>
@@ -136,11 +177,78 @@
     }
 
     // 다가오는 여행은 가까운 날짜 순, 다녀온 여행은 최근 순
-    const up = TRIPS.filter((x) => status(x).group === "upcoming").sort((a, b) => a.startDate.localeCompare(b.startDate));
-    const done = TRIPS.filter((x) => status(x).group === "done").sort((a, b) => b.startDate.localeCompare(a.startDate));
-    document.getElementById("list").innerHTML =
-      (up.length ? `<h2>다가오는 여행</h2><ul class="trips">${up.map(card).join("")}</ul>` : "") +
-      (done.length ? `<h2>다녀온 여행</h2><ul class="trips">${done.map(card).join("")}</ul>` : "");
+    function render() {
+      const up = TRIPS.filter((x) => status(x).group === "upcoming").sort((a, b) => a.startDate.localeCompare(b.startDate));
+      const done = TRIPS.filter((x) => status(x).group === "done").sort((a, b) => b.startDate.localeCompare(a.startDate));
+      document.getElementById("list").innerHTML =
+        (up.length ? `<h2>다가오는 여행</h2><ul class="trips">${up.map(card).join("")}</ul>` : "") +
+        (done.length ? `<h2>다녀온 여행</h2><ul class="trips">${done.map(card).join("")}</ul>` : "");
+    }
+
+    let toastTimer;
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    // 사진을 가운데 기준 정사각형으로 잘라 360px JPEG 로 줄이기 (수십 KB)
+    function shrink(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => {
+          const side = Math.min(img.naturalWidth, img.naturalHeight), size = 360;
+          const c = document.createElement("canvas"); c.width = c.height = size;
+          const g = c.getContext("2d");
+          g.fillStyle = "#fff"; g.fillRect(0, 0, size, size);   // 투명 PNG 가 검게 나오지 않게
+          g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
+        img.src = url;
+      });
+    }
+
+    async function saveThumb(id, value) {
+      if (value) thumbs[id] = value; else delete thumbs[id];
+      cacheThumbs(); render();
+      try {
+        const r = await fetch(`${DB}/${encodeURIComponent(id)}.json`, value
+          ? { method: "PUT", body: JSON.stringify(value) } : { method: "DELETE" });
+        if (!r.ok) throw new Error(r.status);
+        toast(value ? "📷 사진을 바꿨어요 · 가족 모두에게 보여요" : "↺ 원래 사진으로 돌렸어요");
+      } catch {
+        toast("📱 이 기기에만 저장됐어요 (공유 저장 실패)");
+      }
+    }
+
+    let pickingId = null;
+    const fileInput = document.getElementById("thumb-file");
+    document.getElementById("list").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-act]");
+      if (!b) return;
+      e.preventDefault();
+      if (b.dataset.act === "pick") { pickingId = b.dataset.id; fileInput.value = ""; fileInput.click(); }
+      else if (b.dataset.act === "reset" && confirm("원래 사진으로 돌릴까요?")) saveThumb(b.dataset.id, null);
+    });
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files[0];
+      if (!file || !pickingId) return;
+      try { await saveThumb(pickingId, await shrink(file)); }
+      catch { toast("⚠️ 이 사진은 열 수 없어요. 다른 사진을 골라 주세요"); }
+    });
+
+    render();
+    // 가족이 바꾼 사진 불러오기
+    fetch(`${DB}.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data) => {
+        const next = {};
+        Object.entries(data || {}).forEach(([k, v]) => { if (isPhoto(v)) next[k] = v; });
+        thumbs = next; cacheThumbs(); render();
+      })
+      .catch(() => {});   // 오프라인 · 규칙 없음: 이 기기에 저장된 사진 사용
   </script>
 </body>
 </html>

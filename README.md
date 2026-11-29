@@ -36,7 +36,16 @@
         ".read": true, ".write": true,
         "$item": { ".validate": "newData.isString() && newData.val().length <= 100" }
       }
-    } }
+    } },
+    "thumbs": {
+      ".read": true,
+      "$trip": {
+        ".write": true,
+        ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length < 200000"
+      }
+    }
   }
 }
 ```
+
+`thumbs` 는 홈 화면(`home.html`) 카드의 ✏️ 버튼으로 바꾼 여행 사진입니다. 규칙이 없으면 사진은 바꾼 기기에만 저장됩니다.
