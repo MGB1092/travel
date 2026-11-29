@@ -205,5 +205,17 @@
         ${X.link ? `<a class="btn-link" href="${esc(X.link.url)}" target="_blank" rel="noopener">🦕 ${esc(X.link.label)} ↗</a>` : ""}`;
     })();
   </script>
+  <script>
+    // 구글 포토 공유 앨범: 하단 메뉴 📸 앨범 + 정보 탭 맨 위 버튼
+    (function () {
+      const A = window.TRIP && window.TRIP.album;
+      if (!A || !A.url) return;
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const home = document.querySelector('.bottom-bar a[href="home.html"]');
+      home.insertAdjacentHTML("beforebegin", `<a class="bar-link" href="${esc(A.url)}" target="_blank" rel="noopener"><span>📸</span>앨범</a>`);
+      document.getElementById("info-view").insertAdjacentHTML("afterbegin",
+        `<a class="btn-link" href="${esc(A.url)}" target="_blank" rel="noopener">📸 ${esc(A.label || "사진 앨범")} 열기 ↗</a>`);
+    })();
+  </script>
 </body>
 </html>
