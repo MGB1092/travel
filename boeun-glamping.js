@@ -8,6 +8,8 @@ window.TRIP = {
   startDate: "2026-11-28",
   endDate: "2026-11-29",
   done: true,   // 다녀온 여행 (끝나는 날에도 '여행 완료'로 표시)
+  // 구글 포토 공유 앨범 (하단 메뉴 📸 앨범 · 정보 탭 버튼 · 지우면 표시 안 함)
+  album: { label: "보은 글램핑 사진 앨범", url: "https://photos.google.com/share/AF1QipN1fDSiR3i6OEC-hxf8sFcPViQaH0OtOD9OHwlsfw5nu_xw0zaz_KgzXddEwx5e1Q?key=NHQ2SHNYY3pyenlHN0xHR3lIanhOSG5iWE40eHpR" },
 
   // 날씨: 속리산면 기준
   weather: {
