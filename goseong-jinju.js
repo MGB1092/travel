@@ -7,6 +7,8 @@ window.TRIP = {
   subtitle: "공룡엑스포 가는 고성, 남강 따라 진주",
   startDate: "2026-10-24",
   endDate: "2026-10-25",
+  // 구글 포토 공유 앨범 (하단 메뉴 📸 앨범 · 정보 탭 버튼 · 지우면 표시 안 함)
+  album: { label: "고성 · 진주 사진 앨범", url: "https://photos.app.goo.gl/F11AcnTawGvLpzTRA" },
 
   // 날씨: 예보(약 16일 이내)가 있으면 실시간 예보, 없으면 평년 기후값을 보여줍니다.
   weather: {
