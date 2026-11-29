@@ -84,18 +84,22 @@
     .title { margin: 6px 0 2px; font-family: var(--serif); font-size: 17px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
     .sub { margin: 0; font-size: 13px; color: var(--muted); }
     .go { flex: 0 0 auto; color: var(--muted); font-size: 20px; }
-    /* 썸네일 사진 바꾸기 */
-    .trips li { position: relative; }
-    .edit {
-      position: absolute; top: 6px; left: 6px; z-index: 1;
-      display: flex; gap: 4px;
+    /* 수정 모드: 제목 옆 버튼 → 카드 사진을 눌러 바꾸기 */
+    .head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .mode-btn {
+      flex: 0 0 auto; border: 1.5px solid rgba(255,248,238,.75); background: rgba(255,248,238,.14);
+      color: #fff8ee; border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; font-family: inherit;
     }
-    .edit button {
-      width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line);
-      background: var(--card); color: var(--text); font-size: 14px; line-height: 1; cursor: pointer;
-      box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    .mode-btn.on { background: #fff8ee; color: #7a2320; border-color: #fff8ee; font-weight: 700; }
+    .thumb { position: relative; }
+    .thumb .pick {
+      position: absolute; inset: 0; display: none; place-items: center;
+      background: rgba(0,0,0,.42); color: #fff; font-size: 13px; line-height: 1.3; text-align: center;
     }
-    .edit button[data-act="reset"] { font-size: 17px; }
+    .thumb .pick b { display: block; font-size: 22px; }
+    .editing .thumb .pick { display: grid; }
+    .editing .trip { box-shadow: 0 0 0 2px var(--primary), 0 2px 8px rgba(90, 50, 20, .06); }
+    .editing .go { visibility: hidden; }
     .toast {
       position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%);
       max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 999px;
@@ -107,7 +111,10 @@
 </head>
 <body>
   <header class="hero">
-    <h1>가을이네 여행 기록</h1>
+    <div class="head-row">
+      <h1>가을이네 여행 기록</h1>
+      <button class="mode-btn" id="mode-btn" type="button" aria-pressed="false">✏️ 수정</button>
+    </div>
     <p>카드를 누르면 여행별 일정을 볼 수 있어요</p>
   </header>
   <main id="list"></main>
@@ -160,12 +167,8 @@
       const nights = Math.round((parseDate(trip.endDate) - parseDate(trip.startDate)) / 86400000);
       return `
         <li>
-          ${trip.id ? `<div class="edit">
-            <button type="button" data-act="pick" data-id="${esc(trip.id)}" aria-label="사진 바꾸기">✏️</button>
-            ${isPhoto(thumbs[trip.id]) ? `<button type="button" data-act="reset" data-id="${esc(trip.id)}" aria-label="원래 사진으로">↺</button>` : ""}
-          </div>` : ""}
-          <a class="trip" href="${esc(trip.url)}">
-          <div class="thumb">${thumbHtml(trip)}</div>
+          <a class="trip" href="${esc(trip.url)}" data-id="${esc(trip.id || "")}">
+          <div class="thumb">${thumbHtml(trip)}${trip.id ? `<span class="pick"><b>📷</b>사진 바꾸기</span>` : ""}</div>
           <div class="body">
             <span class="badge ${s.cls}">${s.text}</span>
             <p class="title">${esc(trip.title)}</p>
@@ -223,14 +226,25 @@
       }
     }
 
-    let pickingId = null;
+    // 수정 모드: 카드를 누르면 여행 페이지 대신 사진 고르기
+    let pickingId = null, editing = false;
     const fileInput = document.getElementById("thumb-file");
-    document.getElementById("list").addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-act]");
-      if (!b) return;
+    const listEl = document.getElementById("list"), modeBtn = document.getElementById("mode-btn");
+    modeBtn.addEventListener("click", () => {
+      editing = !editing;
+      listEl.classList.toggle("editing", editing);
+      modeBtn.classList.toggle("on", editing);
+      modeBtn.setAttribute("aria-pressed", editing);
+      modeBtn.textContent = editing ? "✅ 완료" : "✏️ 수정";
+      if (editing) toast("바꿀 여행 카드를 눌러 사진을 골라 주세요");
+    });
+    listEl.addEventListener("click", (e) => {
+      if (!editing) return;
+      const a = e.target.closest("a.trip");
+      if (!a) return;
       e.preventDefault();
-      if (b.dataset.act === "pick") { pickingId = b.dataset.id; fileInput.value = ""; fileInput.click(); }
-      else if (b.dataset.act === "reset" && confirm("원래 사진으로 돌릴까요?")) saveThumb(b.dataset.id, null);
+      if (!a.dataset.id) return;
+      pickingId = a.dataset.id; fileInput.value = ""; fileInput.click();
     });
     fileInput.addEventListener("change", async () => {
       const file = fileInput.files[0];
