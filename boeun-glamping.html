@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1f3b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>보은 글램핑</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Serif+KR:wght@500;700&display=swap">
+  <!-- 브라우저 캐시 때문에 새 화면 + 예전 스크립트가 섞이지 않도록 항상 최신 파일을 받음 -->
+  <script>window.V = Date.now();</script>
+  <script>document.write('<link rel="stylesheet" href="style.css?v=' + V + '">');</script>
+  <noscript><link rel="stylesheet" href="style.css"></noscript>
+  <!-- 보은 글램핑 페이지 전용 디자인: 산속 밤하늘 + 전구 + 텐트 (공용 style.css 위에 덮어쓰기 · 다른 여행에는 영향 없음) -->
+  <style>
+    :root {
+      --bg: #f5efe6;            /* 따뜻한 담요색 */
+      --card: #fffaf3;
+      --text: #2a2420;
+      --muted: #85776b;
+      --line: #e6dccd;
+      --primary: #b8642b;       /* 모닥불 */
+      --primary-soft: #f6e3d2;
+      --now: #d9822b;
+      --gold: #d9a441;
+      --serif: "Jua", "Noto Serif KR", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #15161f;
+        --card: #1f2130;
+        --text: #ece6dc;
+        --muted: #a49c92;
+        --line: #33354a;
+        --primary: #f0a35e;
+        --primary-soft: #3a2a20;
+        --now: #f5b35e;
+        --gold: #f0c26a;
+      }
+    }
+    body { background-image: radial-gradient(rgba(120, 90, 60, .07) 1px, transparent 1px); }
+    /* Jua 는 굵기가 하나뿐이라 가짜 굵게 처리 끄기 */
+    .hero h1, h2, .dday, .tabs button, .card .time, .grp, .filter button { font-weight: 400; }
+    .hero h1 { font-size: 28px; }
+    .card .time { font-size: 15px; }
+
+    /* 상단: 산속 밤하늘 + 별 */
+    .hero {
+      color: #fdf6ea; padding-bottom: 104px;
+      background:
+        radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 28% 40%, #fff 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 46% 12%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 63% 30%, #fff 50%, transparent 51%),
+        radial-gradient(1.3px 1.3px at 78% 10%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 90% 34%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 36% 62%, #fff 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 70% 52%, #fff 50%, transparent 51%),
+        linear-gradient(175deg, #0f1430 0%, #23264f 55%, #5a3a55 100%);
+    }
+    .hero .back { display: inline-block; margin-bottom: 10px; font-size: 13px; color: #fdf6ea; text-decoration: none; opacity: .9; }
+    .dday { color: #fdf6ea; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.7); border-radius: 999px; }
+    .scene .fuji { fill: rgba(10, 12, 30, .55); }
+    .scene .fuji2 { fill: rgba(10, 12, 30, .35); }
+
+    /* 달 */
+    .hero > .moon {   /* 그림자로 그린 초승달 */
+      position: absolute !important; z-index: 1 !important; top: calc(22px + env(safe-area-inset-top)); right: 34px;
+      width: 32px; height: 32px; border-radius: 50%; background: transparent;
+      box-shadow: 9px 6px 0 0 #fff3c9; filter: drop-shadow(0 0 8px rgba(255, 236, 170, .6));
+    }
+
+    /* 전구 줄 + 텐트 */
+    .hero > .camp {
+      position: absolute !important; z-index: 2 !important; right: 6px; bottom: 6px;
+      width: 260px; height: 104px; pointer-events: none; overflow: visible;
+    }
+    .camp .wire { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 1; }
+    .camp .pole { fill: #0c0f22; }
+    .camp .bulb { fill: #ffd27a; filter: drop-shadow(0 0 4px rgba(255, 200, 100, .9)); animation: twinkle 2.4s ease-in-out infinite; }
+    .camp .bulb:nth-of-type(3n) { animation-delay: -.8s; }
+    .camp .bulb:nth-of-type(3n+1) { animation-delay: -1.6s; }
+    .camp .tent { fill: #efe1c6; }
+    .camp .tent-shade { fill: #d6c3a1; }
+    .camp .door { fill: #ffb85c; filter: drop-shadow(0 0 6px rgba(255, 170, 80, .8)); }
+    .camp .fire { fill: #ff9a3c; animation: flicker .9s ease-in-out infinite alternate; transform-origin: 50% 100%; transform-box: fill-box; }
+    .camp .fire2 { fill: #ffd36b; animation: flicker .7s ease-in-out infinite alternate-reverse; transform-origin: 50% 100%; transform-box: fill-box; }
+    .camp .log { fill: #5a3a22; }
+    @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+    @keyframes flicker { from { transform: scaleY(1); } to { transform: scaleY(.8) scaleX(1.06); } }
+    @media (prefers-reduced-motion: reduce) { .camp .bulb, .camp .fire, .camp .fire2 { animation: none; } }
+
+    .tabs button.active { box-shadow: 0 2px 0 rgba(0,0,0,.08); }
+    @media (prefers-color-scheme: dark) {
+      .tabs button.active, .filter button.on { color: #15161f; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <a class="back" href="home.html">← 여행 목록</a><br>
+    <figure class="photo" id="photo" hidden><img id="photo-img" alt=""></figure>
+    <p class="dday" id="dday"></p>
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+    <p class="range" id="range"></p>
+    <span class="moon" aria-hidden="true"></span>
+    <!-- 전구 줄 아래 글램핑 텐트 두 동과 모닥불 -->
+    <svg class="camp" viewBox="0 0 260 104" aria-hidden="true">
+      <rect class="pole" x="8" y="18" width="3" height="80"/>
+      <rect class="pole" x="250" y="10" width="3" height="88"/>
+      <path class="wire" d="M10 20 Q130 58 251 12"/>
+      <circle class="bulb" cx="30" cy="27" r="2.6"/>
+      <circle class="bulb" cx="52" cy="33" r="2.6"/>
+      <circle class="bulb" cx="74" cy="37" r="2.6"/>
+      <circle class="bulb" cx="96" cy="39" r="2.6"/>
+      <circle class="bulb" cx="118" cy="39" r="2.6"/>
+      <circle class="bulb" cx="140" cy="37" r="2.6"/>
+      <circle class="bulb" cx="162" cy="33" r="2.6"/>
+      <circle class="bulb" cx="184" cy="28" r="2.6"/>
+      <circle class="bulb" cx="206" cy="22" r="2.6"/>
+      <circle class="bulb" cx="228" cy="17" r="2.6"/>
+      <!-- 큰 텐트 (7동) -->
+      <path class="tent" d="M138 98 Q140 60 186 50 Q232 60 236 98 Z"/>
+      <path class="tent-shade" d="M186 50 Q232 60 236 98 L196 98 Q196 70 186 50 Z"/>
+      <path class="door" d="M174 98 Q174 76 186 70 Q198 76 198 98 Z"/>
+      <!-- 작은 텐트 -->
+      <path class="tent" d="M30 98 Q32 72 64 66 Q96 72 98 98 Z"/>
+      <path class="tent-shade" d="M64 66 Q96 72 98 98 L72 98 Q72 80 64 66 Z"/>
+      <path class="door" d="M56 98 Q56 84 64 80 Q72 84 72 98 Z" opacity=".75"/>
+      <!-- 모닥불 -->
+      <rect class="log" x="104" y="94" width="24" height="4" rx="2" transform="rotate(-12 116 96)"/>
+      <rect class="log" x="104" y="94" width="24" height="4" rx="2" transform="rotate(12 116 96)"/>
+      <path class="fire" d="M116 94 Q106 84 112 74 Q114 82 118 80 Q116 72 122 66 Q122 78 128 84 Q128 92 116 94 Z"/>
+      <path class="fire2" d="M117 93 Q112 87 115 81 Q117 86 119 85 Q119 80 122 77 Q123 85 124 88 Q123 93 117 93 Z"/>
+    </svg>
+    <svg class="scene" viewBox="0 0 390 72" preserveAspectRatio="none" aria-hidden="true">
+      <!-- 속리산 능선 -->
+      <path class="fuji2" d="M0 72 L0 40 Q40 22 80 34 Q120 10 170 28 Q210 16 250 30 Q300 8 350 26 Q372 30 390 22 L390 72 Z"/>
+      <path class="fuji" d="M0 72 L0 50 Q50 36 100 46 Q150 30 200 44 Q260 30 310 42 Q350 36 390 44 L390 72 Z"/>
+      <path class="ground" d="M0 72 L0 64 Q195 54 390 64 L390 72 Z"/>
+    </svg>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="일자 선택"></nav>
+
+  <main>
+    <section id="day-view"></section>
+    <section id="info-view" hidden>
+      <div id="summary-box"></div>
+      <div id="wx-box"></div>
+      <div id="fx-box"></div>
+      <div id="info-box"></div>
+    </section>
+    <section id="check-view" hidden></section>
+  </main>
+
+  <nav class="bottom-bar" aria-label="메뉴">
+    <button data-view="day" class="active"><span>🗓️</span>일정</button>
+    <button data-view="info"><span>ℹ️</span>정보</button>
+    <button data-view="check"><span>✅</span>준비물</button>
+    <a class="bar-link" href="home.html"><span>🏠</span>목록</a>
+  </nav>
+
+  <script>
+    document.write('<script src="boeun-glamping.js?v=' + V + '"><\/script>' +
+                   '<script src="app.js?v=' + V + '"><\/script>');
+  </script>
+  <script>
+    // 다녀온 여행이면 끝나는 날에도 '여행 완료'로 표시 (공용 app.js 는 그대로)
+    if (window.TRIP && window.TRIP.done) document.getElementById("dday").textContent = "여행 완료 🎉";
+  </script>
+</body>
+</html>
