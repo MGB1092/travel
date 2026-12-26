@@ -82,6 +82,20 @@
     .xmas .tent-shade { fill: #d6c3a1; }
     .xmas .door { fill: #ffb85c; filter: drop-shadow(0 0 6px rgba(255, 170, 80, .8)); }
     .xmas .gift1 { fill: #d23a3a; } .xmas .gift2 { fill: #2f8f5b; } .xmas .ribbon { fill: #ffd54a; }
+    /* 정보 탭: 캠핑장 배치도 + 우리 텐트 표시 */
+    .camp-map { display: block; position: relative; margin: 0 0 24px; border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 0 var(--line); }
+    .camp-map img { display: block; width: 100%; height: auto; }
+    .camp-map .spot {
+      position: absolute; width: 15%; aspect-ratio: 1; transform: translate(-50%, -50%);
+      border: 3px solid #e02b2b; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255,255,255,.8);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    .camp-map .spot-label {
+      position: absolute; transform: translate(-50%, 0); white-space: nowrap;
+      background: #e02b2b; color: #fff; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    }
+    @keyframes pulse { 0%, 100% { scale: 1; } 50% { scale: 1.12; } }
+    @media (prefers-reduced-motion: reduce) { .camp-map .spot { animation: none; } }
     @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
     @media (prefers-reduced-motion: reduce) { .xmas .star, .xmas .ball { animation: none; } }
 
@@ -158,6 +172,21 @@
   <script>
     // 다녀온 여행이면 끝나는 날에도 '여행 완료'로 표시 (공용 app.js 는 그대로)
     if (window.TRIP && window.TRIP.done) document.getElementById("dday").textContent = "여행 완료 🎉";
+
+    // 정보 탭 맨 아래: 캠핑장 배치도 (우리 텐트 위치 표시)
+    (function () {
+      const M = window.TRIP && window.TRIP.campMap;
+      if (!M || !M.src) return;
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const sp = M.spot;
+      document.getElementById("info-view").insertAdjacentHTML("beforeend", `
+        <h2>${esc(M.title || "캠핑장 배치도")}</h2>
+        <a class="camp-map" href="${esc(M.src)}" target="_blank" rel="noopener" aria-label="배치도 크게 보기">
+          <img src="${esc(M.src)}" alt="캠핑장 배치도" loading="lazy">
+          ${sp ? `<span class="spot" style="left:${sp.x}%;top:${sp.y}%"></span>
+          <span class="spot-label" style="left:${sp.x}%;top:calc(${sp.y}% - 13.5%)">📍 ${esc(sp.label)}</span>` : ""}
+        </a>`);
+    })();
 
     // 구글 포토 공유 앨범: 하단 메뉴 📸 앨범 + 정보 탭 맨 위 버튼
     (function () {

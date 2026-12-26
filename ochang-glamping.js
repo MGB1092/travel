@@ -10,6 +10,8 @@ window.TRIP = {
   done: true,   // 다녀온 여행 (끝나는 날에도 '여행 완료'로 표시)
   // 구글 포토 공유 앨범 (하단 메뉴 📸 앨범 · 정보 탭 버튼 · 링크를 넣으면 표시)
   album: null,
+  // 정보 탭 "캠핑장 배치도" · spot: 우리 텐트 위치 (그림 기준 % 좌표)
+  campMap: { src: "images/ochang-camp-map.jpg", title: "🗺️ 캠핑장 배치도", spot: { label: "B-9 우리 텐트", x: 52.5, y: 31 } },
 
   // 날씨: 청주 오창 기준
   weather: {
@@ -21,7 +23,7 @@ window.TRIP = {
   },
 
   info: [
-    { icon: "🏕️", label: "숙소 · 12/24(목) 1박", value: "더오창호 글램핑", place: "충북 청주시 청원구 오창읍 화복로 780-106", tel: "050713868058",
+    { icon: "🏕️", label: "숙소 · 12/24(목) 1박", value: "더오창호 글램핑 · 디럭스 B-9", place: "충북 청주시 청원구 오창읍 화복로 780-106", tel: "050713868058",
       memo: "충북 청주시 청원구 오창읍 화복로 780-106 · ☎ 0507-1386-8058 · 개별 바비큐 · 불멍",
       link: { label: "🌐 더오창호 홈페이지", url: "http://theochangho.com" } },
     { icon: "🚨", label: "긴급 연락처", value: "119 (화재·구급) · 112 (경찰)", tel: "119" }
@@ -33,7 +35,7 @@ window.TRIP = {
       title: "크리스마스 이브 글램핑 🎄",
       items: [
         { time: "오후", type: "move", title: "출발 → 청주 오창" },
-        { time: "오후", type: "stay", title: "더오창호 글램핑 체크인", place: "충북 청주시 청원구 오창읍 화복로 780-106" },
+        { time: "오후", type: "stay", title: "더오창호 글램핑 체크인 · 디럭스 B-9", place: "충북 청주시 청원구 오창읍 화복로 780-106" },
         { time: "저녁", type: "food", title: "저녁" },
         { time: "밤", type: "etc", title: "크리스마스 이브 🎅", memo: "호숫가에서 불멍" }
       ]
