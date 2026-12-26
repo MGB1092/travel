@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f2a24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>오창 크리스마스 글램핑</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Serif+KR:wght@500;700&display=swap">
+  <!-- 브라우저 캐시 때문에 새 화면 + 예전 스크립트가 섞이지 않도록 항상 최신 파일을 받음 -->
+  <script>window.V = Date.now();</script>
+  <script>document.write('<link rel="stylesheet" href="style.css?v=' + V + '">');</script>
+  <noscript><link rel="stylesheet" href="style.css"></noscript>
+  <!-- 오창 크리스마스 글램핑 전용 디자인: 눈 내리는 호숫가 밤 + 트리 + 텐트 (공용 style.css 위에 덮어쓰기 · 다른 여행에는 영향 없음) -->
+  <style>
+    :root {
+      --bg: #f6f1e7;            /* 눈 덮인 담요색 */
+      --card: #fffbf4;
+      --text: #24231f;
+      --muted: #7d776b;
+      --line: #e4dccd;
+      --primary: #b32d2e;       /* 크리스마스 빨강 */
+      --primary-soft: #f6dedb;
+      --now: #2f7a4f;
+      --gold: #d4a437;
+      --serif: "Jua", "Noto Serif KR", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121815;
+        --card: #1b2420;
+        --text: #ece8de;
+        --muted: #a29d92;
+        --line: #2e3a34;
+        --primary: #f07c6e;
+        --primary-soft: #3a2422;
+        --now: #7fcf9c;
+        --gold: #f0c860;
+      }
+    }
+    body { background-image: radial-gradient(rgba(60, 100, 80, .07) 1px, transparent 1px); }
+    /* Jua 는 굵기가 하나뿐이라 가짜 굵게 처리 끄기 */
+    .hero h1, h2, .dday, .tabs button, .card .time, .grp, .filter button { font-weight: 400; }
+    .hero h1 { font-size: 28px; }
+    .card .time { font-size: 15px; }
+
+    /* 상단: 눈 내리는 겨울밤 하늘 */
+    .hero {
+      color: #fdf8ee; padding-bottom: 112px;
+      background:
+        radial-gradient(1.2px 1.2px at 14% 16%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 34% 36%, #fff 50%, transparent 51%),
+        radial-gradient(1.3px 1.3px at 52% 10%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 82% 26%, #fff 50%, transparent 51%),
+        linear-gradient(178deg, #0b1f2e 0%, #12384a 55%, #1d4a3c 100%);
+    }
+    .hero .back { display: inline-block; margin-bottom: 10px; font-size: 13px; color: #fdf8ee; text-decoration: none; opacity: .9; }
+    .dday { color: #fdf8ee; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.7); border-radius: 999px; }
+    .scene .fuji { fill: rgba(5, 20, 18, .55); }
+    .scene .lake { fill: rgba(140, 190, 210, .28); }
+    .scene .glint { fill: rgba(255, 220, 150, .45); }
+
+    /* 내리는 눈 (공용 .leaves 애니메이션 사용) */
+    .leaves span { color: #fff; opacity: .9; }
+
+    /* 크리스마스 트리 + 텐트 */
+    .hero > .xmas {
+      position: absolute !important; z-index: 2 !important; right: 4px; bottom: 6px;
+      width: 250px; height: 118px; pointer-events: none; overflow: visible;
+    }
+    .xmas .tree { fill: #1f6b45; }
+    .xmas .tree2 { fill: #18573a; }
+    .xmas .trunk { fill: #5a3a22; }
+    .xmas .snow { fill: #f4f8fb; }
+    .xmas .star { fill: #ffd54a; filter: drop-shadow(0 0 6px rgba(255, 213, 74, .9)); animation: twinkle 2s ease-in-out infinite; }
+    .xmas .ball { animation: twinkle 2.4s ease-in-out infinite; }
+    .xmas .ball:nth-of-type(2n) { animation-delay: -1.2s; }
+    .xmas .r { fill: #ff4d4d; } .xmas .y { fill: #ffd27a; } .xmas .b { fill: #8fd3ff; }
+    .xmas .tent { fill: #efe1c6; }
+    .xmas .tent-shade { fill: #d6c3a1; }
+    .xmas .door { fill: #ffb85c; filter: drop-shadow(0 0 6px rgba(255, 170, 80, .8)); }
+    .xmas .gift1 { fill: #d23a3a; } .xmas .gift2 { fill: #2f8f5b; } .xmas .ribbon { fill: #ffd54a; }
+    @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+    @media (prefers-reduced-motion: reduce) { .xmas .star, .xmas .ball { animation: none; } }
+
+    .tabs button.active { box-shadow: 0 2px 0 rgba(0,0,0,.08); }
+    @media (prefers-color-scheme: dark) {
+      .tabs button.active, .filter button.on { color: #15161f; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <a class="back" href="home.html">← 여행 목록</a><br>
+    <figure class="photo" id="photo" hidden><img id="photo-img" alt=""></figure>
+    <p class="dday" id="dday"></p>
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+    <p class="range" id="range"></p>
+    <div class="leaves" aria-hidden="true"><span>❄</span><span>❅</span><span>❄</span><span>❆</span><span>❄</span></div>
+    <!-- 호숫가 글램핑 텐트와 크리스마스 트리, 선물 상자 -->
+    <svg class="xmas" viewBox="0 0 250 118" aria-hidden="true">
+      <path class="tent" d="M8 114 Q12 72 62 62 Q112 72 116 114 Z"/>
+      <path class="tent-shade" d="M62 62 Q112 72 116 114 L74 114 Q74 84 62 62 Z"/>
+      <path class="snow" d="M30 76 Q46 64 62 62 Q78 64 94 76 Q80 70 62 70 Q44 70 30 76 Z"/>
+      <path class="door" d="M48 114 Q48 92 62 86 Q76 92 76 114 Z"/>
+      <rect class="gift1" x="122" y="100" width="16" height="14" rx="1.5"/>
+      <rect class="ribbon" x="128.5" y="100" width="3" height="14"/>
+      <rect class="gift2" x="140" y="104" width="12" height="10" rx="1.5"/>
+      <rect class="ribbon" x="144.5" y="104" width="3" height="10"/>
+      <rect class="trunk" x="196" y="100" width="10" height="14"/>
+      <path class="tree2" d="M201 14 L236 104 L166 104 Z"/>
+      <path class="tree" d="M201 14 L226 62 L212 60 L234 96 L168 96 L190 60 L176 62 Z"/>
+      <path class="snow" d="M188 58 Q201 52 214 58 Q201 56 188 58 Z M178 94 Q201 86 224 94 Q201 90 178 94 Z"/>
+      <path class="star" d="M201 2 L204 10 L212 10 L206 15 L208 23 L201 18 L194 23 L196 15 L190 10 L198 10 Z"/>
+      <circle class="ball r" cx="196" cy="40" r="3"/>
+      <circle class="ball y" cx="208" cy="50" r="3"/>
+      <circle class="ball b" cx="190" cy="70" r="3"/>
+      <circle class="ball r" cx="212" cy="76" r="3"/>
+      <circle class="ball y" cx="200" cy="86" r="3"/>
+      <circle class="ball b" cx="222" cy="88" r="3"/>
+    </svg>
+    <svg class="scene" viewBox="0 0 390 72" preserveAspectRatio="none" aria-hidden="true">
+      <!-- 먼 산과 오창 호수 -->
+      <path class="fuji" d="M0 72 L0 40 Q50 26 100 36 Q160 20 220 34 Q290 22 340 32 Q370 30 390 26 L390 72 Z"/>
+      <path class="lake" d="M0 72 L0 52 Q195 44 390 52 L390 72 Z"/>
+      <path class="glint" d="M60 56 h40 v1.4 h-40 Z M150 60 h60 v1.4 h-60 Z M260 57 h44 v1.4 h-44 Z"/>
+      <path class="ground" d="M0 72 L0 64 Q195 56 390 64 L390 72 Z"/>
+    </svg>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="일자 선택"></nav>
+
+  <main>
+    <section id="day-view"></section>
+    <section id="info-view" hidden>
+      <div id="summary-box"></div>
+      <div id="wx-box"></div>
+      <div id="fx-box"></div>
+      <div id="info-box"></div>
+    </section>
+    <section id="check-view" hidden></section>
+  </main>
+
+  <nav class="bottom-bar" aria-label="메뉴">
+    <button data-view="day" class="active"><span>🗓️</span>일정</button>
+    <button data-view="info"><span>ℹ️</span>정보</button>
+    <button data-view="check"><span>✅</span>준비물</button>
+    <a class="bar-link" href="home.html"><span>🏠</span>목록</a>
+  </nav>
+
+  <script>
+    document.write('<script src="ochang-glamping.js?v=' + V + '"><\/script>' +
+                   '<script src="app.js?v=' + V + '"><\/script>');
+  </script>
+  <script>
+    // 다녀온 여행이면 끝나는 날에도 '여행 완료'로 표시 (공용 app.js 는 그대로)
+    if (window.TRIP && window.TRIP.done) document.getElementById("dday").textContent = "여행 완료 🎉";
+
+    // 구글 포토 공유 앨범: 하단 메뉴 📸 앨범 + 정보 탭 맨 위 버튼
+    (function () {
+      const A = window.TRIP && window.TRIP.album;
+      if (!A || !A.url) return;
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const home = document.querySelector('.bottom-bar a[href="home.html"]');
+      home.insertAdjacentHTML("beforebegin", `<a class="bar-link" href="${esc(A.url)}" target="_blank" rel="noopener"><span>📸</span>앨범</a>`);
+      document.getElementById("info-view").insertAdjacentHTML("afterbegin",
+        `<a class="btn-link" href="${esc(A.url)}" target="_blank" rel="noopener">📸 ${esc(A.label || "사진 앨범")} 열기 ↗</a>`);
+    })();
+  </script>
+</body>
+</html>
